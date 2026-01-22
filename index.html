@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unique Text Finder</title>
+    <meta name="description" content="This Unique Text Finder is a simple yet powerful tool designed to help you filter out repetitive content. Whether you're managing email lists, keywords, or coding snippets, just paste your text and get a clean, unique list instantly." />
+    <meta name="keywords" content="unique text finder, remove duplicate lines, text cleaner tool, online duplicate remover, list organizer, unique line extractor, free SEO tools, text formatter, data cleaning tool, text unique value checker" />
+    <meta name="author" content="Sudheer Singh" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .copy-success {
+            pointer-events: none;
+        }
+        .copy-btn {
+            min-width: 80px;            /* text change par jump na ho */
+            transition: 
+                background-color .25s ease,
+                color .25s ease,
+                border-color .25s ease;
+        }
+
+        .copy-btn.copied {
+            background-color: #0d6efd;  /* Bootstrap success */
+            border-color: #0d6efd;
+            color: #fff;
+        }
+
+        /* ===== Line Numbers (FIXED) ===== */
+        .textarea-wrapper {
+            display: flex;
+            align-items: stretch;
+            border: 1px solid #dee2e6;
+            height: 480px;
+        }
+
+        .line-numbers {
+            user-select: none;
+            padding: 12px 0;          /* textarea padding ke same */
+            background: #f1f3f5;
+            border-right: none;
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.6;           /* EXACT same as textarea */
+            width: 28px;            /* 👈 reduced */
+            box-sizing: border-box;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .line-numbers span {
+            display: block;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .editor-textarea {
+            border: none !important;
+            border-radius: 0 !important;
+            flex: 1;
+            resize: none;
+            overflow: auto;
+            white-space: pre; /* जैसा अभी है, वैसा ही */
+            height: 100%;
+        }
+        
+        /* ===== Modern Textarea Design ===== */
+        .custom-textarea {
+            font-family: Consolas, "Segoe UI", monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            border-radius: 1px;
+            background-color: #fafafa;
+            height: 478px;
+            padding: 12px 14px;
+            resize: none;
+
+            transition:
+                border-color 0.25s ease,
+                box-shadow 0.25s ease,
+                background-color 0.25s ease;
+        }
+
+        .custom-textarea:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.18);
+        }
+
+        .custom-textarea[readonly] {
+            background-color: #f4f6f8;
+            color: #495057;
+            border-style: dashed;
+            cursor: default;
+        }
+
+        .custom-textarea::placeholder {
+            color: #9aa0a6;
+            font-style: italic;
+        }
+
+        /* ===== Scrollbar (Chrome / Edge / Safari) ===== */
+        .custom-textarea::-webkit-scrollbar {
+            width: 8px;
+            height: 4px;
+        }
+
+        .custom-textarea::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .custom-textarea::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .custom-textarea::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* ===== Firefox scrollbar ===== */
+        .custom-textarea {
+            scrollbar-width: thin;
+            scrollbar-color: #c1c1c1 #f1f1f1;
+        }
+        
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- INPUT SECTION -->
+            <div class="col-12 col-lg-4 text-center pt-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <p class="lead fs-4 text-dark mb-0">Input Text or String</p>
+                    <button class="btn btn-sm btn-outline-danger" onclick="resetApp()">Clear All</button>
+                </div>
+                <div class="textarea-wrapper">
+                    <div class="line-numbers" id="inputLineNumbers">
+                        <span>1</span>
+                    </div>
+                    <textarea id="Unique_value_finder_Input_Text" maxlength="40000" rows="20" class="form-control custom-textarea editor-textarea"
+                        placeholder="Type or Paste Your Text (Max 40000 characters)"></textarea>
+                </div>
+                <div class="d-flex justify-content-between pt-2">
+                    <p class="lead fs-6 text-primary mb-0" id="Unique_value_finder_CharCount">Characters Left: 40000</p>
+                </div>
+            </div>
+
+            <!-- SETTINGS SECTION -->
+            <div class="col-12 col-lg-2 text-center pt-2">
+                <div class="p-2 border rounded bg-light">
+                    <span class="fw-bold text-dark d-block mb-2">Input Delimiter</span>
+                    <div class="input-group input-group-sm mb-2">
+                        <select class="form-select" id="select-Unique_value_finder">
+                            <option value="0">Line Break</option>
+                            <option value="1">Comma</option>
+                            <option value="2">Space</option>
+                            <option value="3">Custom</option>
+                        </select>
+                        <input type="text" id="custom-delimiter" class="form-control" placeholder="Sep"
+                            style="display: none; max-width: 60px;">
+                    </div>
+                    <div class="form-check text-start small mb-2">
+                        <input class="form-check-input" type="checkbox" id="Unique_value_finder_AlsoNewLine">
+                        <label class="form-check-label" for="Unique_value_finder_AlsoNewLine">Also Split NewLine</label>
+                    </div>
+                    <div class="form-check form-switch text-start small">
+                        <input class="form-check-input" type="checkbox" id="Unique_value_finder_Ignore_Case">
+                        <label class="form-check-label" for="Unique_value_finder_Ignore_Case">Ignore Case</label>
+                    </div>
+
+                    <hr class="my-2">
+
+                    <span class="fw-bold text-dark d-block mb-2">Output Separator</span>
+                    <div class="text-start small ps-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_OP_Comma">
+                            <label class="form-check-label" for="Unique_value_finder_OP_Comma">Comma</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_OP_Space">
+                            <label class="form-check-label" for="Unique_value_finder_OP_Space">Space</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_OP_New_Line">
+                            <label class="form-check-label" for="Unique_value_finder_OP_New_Line">New Line</label>
+                        </div>
+                    </div>
+
+                    <hr class="my-2">
+
+                    <span class="fw-bold text-dark d-block mb-2">Output Case</span>
+                    <div class="text-start small ps-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outputCase" id="caseOriginal" checked>
+                            <label class="form-check-label" for="caseOriginal">Original</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outputCase" id="caseUpper">
+                            <label class="form-check-label" for="caseUpper">UPPERCASE</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outputCase" id="caseLower">
+                            <label class="form-check-label" for="caseLower">lowercase</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outputCase" id="caseTitle">
+                            <label class="form-check-label" for="caseTitle">Capitalize</label>
+                        </div>
+                    </div>
+
+                    <hr class="my-2">
+
+                    <span class="fw-bold text-dark d-block mb-2">Sort Order</span>
+                    <div class="text-start small ps-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_SortAZ">
+                            <label class="form-check-label" for="Unique_value_finder_SortAZ">A-Z</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_SortZA">
+                            <label class="form-check-label" for="Unique_value_finder_SortZA">Z-A</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox"
+                                id="Unique_value_finder_SortCountDescending">
+                            <label class="form-check-label" for="Unique_value_finder_SortCountDescending">Count
+                                (High-Low)</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_SortCountAscending">
+                            <label class="form-check-label" for="Unique_value_finder_SortCountAscending">Count
+                                (Low-High)</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="Unique_value_finder_SortOrderBase">
+                            <label class="form-check-label" for="Unique_value_finder_SortOrderBase">Natural
+                                (First)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTPUT SECTION -->
+            <div class="col-12 col-lg-3 text-center pt-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <p class="lead fs-4 text-dark mb-0">Distinct Text Output</p>
+                    <button class="btn btn-sm btn-outline-primary copy-btn" 
+                        onclick="copyToClipboard('txt_Unique_value_finder_Output', this)">Copy Text</button>
+                </div>
+                <textarea rows="20" id="txt_Unique_value_finder_Output" class="form-control custom-textarea"
+                    placeholder="Unique Value Output" readonly></textarea>
+            </div>
+
+            <!-- DUPLICATE SECTION -->
+            <div class="col-12 col-lg-3 text-center pt-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <p class="lead fs-4 text-dark mb-0">Duplicate Count</p>
+                    <!-- <div class="d-flex align-items-center gap-2 bg-warning">Unique 
+                        <span class="badge bg-secondary" id="duplicatesCount">0</span>
+                    </div> -->
+                    <div class="d-flex align-items-center gap-2 px-2 py-1 rounded bg-light border">
+                        <span class="fw-semibold text-dark">Unique</span>
+                        <span class="badge bg-primary" id="duplicatesCount">0</span>
+                    </div>
+                </div>
+                <textarea rows="20" id="txt_Unique_value_finder_DuplicatesCount" class="form-control custom-textarea"
+                    placeholder="Duplicate Count Output" readonly></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ===== INPUT TEXTAREA LINE NUMBERS ===== */
+        const inputEditor = document.getElementById("Unique_value_finder_Input_Text");
+        const inputLineNumbers = document.getElementById("inputLineNumbers");
+
+        let lastInputLineCount = 1;
+
+        function updateInputLineNumbers() {
+            const lines = inputEditor.value.split('\n').length;
+
+            if (lines === lastInputLineCount) return;
+
+            lastInputLineCount = lines;
+
+            let html = '';
+            for (let i = 1; i <= lines; i++) {
+                html += `<span>${i}</span>`;
+            }
+            inputLineNumbers.innerHTML = html;
+        }
+
+        // smooth numbering
+        inputEditor.addEventListener("input", updateInputLineNumbers);
+        inputEditor.addEventListener("focus", updateInputLineNumbers);
+
+        // perfect scroll sync
+        let inputScrollPending = false;
+        inputEditor.addEventListener("scroll", () => {
+            if (inputScrollPending) return;
+
+            inputScrollPending = true;
+            requestAnimationFrame(() => {
+                inputLineNumbers.scrollTop = inputEditor.scrollTop;
+                inputScrollPending = false;
+            });
+        });
+
+        // init
+        updateInputLineNumbers();
+
+        /* ===== UNIQUE VALUE FINDER LOGIC ===== */
+
+        // Debounce Utility (Performance Fix)
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        const debouncedProcessText = debounce(processText, 300);
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("Unique_value_finder_OP_New_Line").checked = true;
+            document.getElementById("Unique_value_finder_SortCountDescending").checked = true;
+            processText();
+        });
+
+        document.getElementById("Unique_value_finder_Input_Text").addEventListener("input", function () {
+            let maxLength = parseInt(this.getAttribute("maxlength")) || 40000;
+            let remaining = maxLength - this.value.length;
+            document.getElementById("Unique_value_finder_CharCount").textContent = "Characters Left: " + remaining;
+            debouncedProcessText(); // Use Debounced version for typing
+        });
+
+        // For other controls, immediate update is fine or they can also use debounce if needed, 
+        // but usually instant feedback on click is better. 
+        document.querySelectorAll("input[type=checkbox], input[type=radio], select, #custom-delimiter").forEach(element => {
+            element.addEventListener("change", processText);
+        });
+
+        document.getElementById("Unique_value_finder_Input_Text").addEventListener("blur", processText);
+
+        document.querySelectorAll("#Unique_value_finder_SortAZ, #Unique_value_finder_SortZA, #Unique_value_finder_SortCountDescending, #Unique_value_finder_SortCountAscending, #Unique_value_finder_SortOrderBase").forEach(checkbox => {
+            checkbox.addEventListener("change", function () {
+                if (this.checked) {
+                    document.querySelectorAll("#Unique_value_finder_SortAZ, #Unique_value_finder_SortZA, #Unique_value_finder_SortCountDescending, #Unique_value_finder_SortCountAscending, #Unique_value_finder_SortOrderBase").forEach(otherCheckbox => {
+                        if (otherCheckbox !== this) otherCheckbox.checked = false;
+                    });
+                }
+                processText();
+            });
+        });
+
+        document.getElementById("select-Unique_value_finder").addEventListener("change", function () {
+            let customDelimiterInput = document.getElementById("custom-delimiter");
+            customDelimiterInput.style.display = this.value === "3" ? "block" : "none";
+        });
+
+        function getDelimiter() {
+            let selectedDelimiter = document.getElementById("select-Unique_value_finder").value;
+            let alsoNewLine = document.getElementById("Unique_value_finder_AlsoNewLine").checked;
+
+            let regexStr = "";
+
+            if (selectedDelimiter === "1") regexStr = ",";
+            else if (selectedDelimiter === "2") regexStr = "\\s";
+            else if (selectedDelimiter === "3") {
+                let customDelimiter = document.getElementById("custom-delimiter").value.trim();
+                regexStr = customDelimiter ? customDelimiter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : "\\s";
+            } else {
+                return /\r?\n|\r/;
+            }
+
+            if (alsoNewLine) {
+                return new RegExp(regexStr + "|\\r?\\n|\\r", "g");
+            }
+
+            return new RegExp(regexStr, "g");
+        }
+
+        function getOutputDelimiter() {
+            let delimiters = [];
+            if (document.getElementById("Unique_value_finder_OP_Comma").checked) delimiters.push(",");
+            if (document.getElementById("Unique_value_finder_OP_Space").checked) delimiters.push(" ");
+            if (document.getElementById("Unique_value_finder_OP_New_Line").checked) delimiters.push("\n");
+
+            return delimiters.length > 0 ? delimiters.join('') : "\n";
+        }
+
+        function processText() {
+            let text = document.getElementById("Unique_value_finder_Input_Text").value.trim();
+            if (!text) {
+                document.getElementById("txt_Unique_value_finder_Output").value = "";
+                document.getElementById("txt_Unique_value_finder_DuplicatesCount").value = "";
+                document.getElementById("duplicatesCount").textContent = "0";
+                return;
+            }
+
+            let delimiter = getDelimiter();
+            let ignoreCase = document.getElementById("Unique_value_finder_Ignore_Case").checked;
+
+            let words = text.split(delimiter).map(w => w.trim()).filter(w => w !== "");
+            let originalOrder = [...words];
+
+            // Logic Optimization: Smart Case Preservation
+            // We use a Map to track { key -> { displayWord, count } }
+            // key: is lowercased if ignoreCase is on, otherwise original.
+            let wordMap = new Map();
+
+            words.forEach(w => {
+                let key = ignoreCase ? w.toLowerCase() : w;
+                if (!wordMap.has(key)) {
+                    // First time seeing this word (or this casing version of it)
+                    wordMap.set(key, { display: w, count: 1 });
+                } else {
+                    let entry = wordMap.get(key);
+                    entry.count++;
+                    wordMap.set(key, entry);
+                }
+            });
+
+            let uniqueKeys = Array.from(wordMap.keys());
+
+            if (document.getElementById("Unique_value_finder_SortAZ").checked) {
+                uniqueKeys.sort(); // Sorts by the key (lowercase if ignoreCase is on)
+            } else if (document.getElementById("Unique_value_finder_SortZA").checked) {
+                uniqueKeys.sort().reverse();
+            } else if (document.getElementById("Unique_value_finder_SortCountDescending").checked) {
+                uniqueKeys.sort((a, b) => wordMap.get(b).count - wordMap.get(a).count);
+            } else if (document.getElementById("Unique_value_finder_SortCountAscending").checked) {
+                uniqueKeys.sort((a, b) => wordMap.get(a).count - wordMap.get(b).count);
+            } else if (document.getElementById("Unique_value_finder_SortOrderBase").checked) {
+                // For Sort Order Base, we want to respect the first appearance in the original text
+                // We can just iterate the original keys and pick distinct ones, or sort based on first index.
+                // Since 'uniqueKeys' comes from 'wordMap.keys()' which preserves insertion order in JS Maps,
+                // and we inserted in order of appearance, 'uniqueKeys' is ALREADY in SortOrderBase!
+                // So strictly speaking, no sort needed if we haven't mutated it, but let's be safe:
+                let firstIndexMap = new Map();
+                originalOrder.forEach((w, i) => {
+                    let k = ignoreCase ? w.toLowerCase() : w;
+                    if (!firstIndexMap.has(k)) firstIndexMap.set(k, i);
+                });
+                uniqueKeys.sort((a, b) => firstIndexMap.get(a) - firstIndexMap.get(b));
+            }
+
+            let outputDelimiter = getOutputDelimiter();
+
+            // Generate Output using the 'display' version of the word, applying Case Transformation
+            let outputText = uniqueKeys.map(k => {
+                let word = wordMap.get(k).display;
+                if (document.getElementById("caseUpper").checked) return word.toUpperCase();
+                if (document.getElementById("caseLower").checked) return word.toLowerCase();
+                if (document.getElementById("caseTitle").checked) return word.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+                return word; // Original
+            }).join(outputDelimiter);
+
+
+            document.getElementById("txt_Unique_value_finder_Output").value = outputText;
+
+            let duplicateEntries = uniqueKeys.map(k => {
+                let entry = wordMap.get(k);
+                let displayWord = entry.display;
+                if (document.getElementById("caseUpper").checked) displayWord = displayWord.toUpperCase();
+                else if (document.getElementById("caseLower").checked) displayWord = displayWord.toLowerCase();
+                else if (document.getElementById("caseTitle").checked) displayWord = displayWord.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+
+                return `${displayWord} (${entry.count})`;
+            });
+            document.getElementById("txt_Unique_value_finder_DuplicatesCount").value = duplicateEntries.join("\n");
+            document.getElementById("duplicatesCount").textContent = duplicateEntries.length;
+        }
+
+
+        function copyToClipboard(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+
+            const originalText = btn.innerHTML;
+
+            const showCopied = () => {
+                btn.innerHTML = "Copied";
+                btn.classList.add("copied");
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove("copied");
+                    btn.disabled = false;
+                }, 600);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(el.value).then(showCopied);
+            } else {
+                legacyCopy(el);
+                showCopied();
+            }
+        }
+
+        function legacyCopy(el) {
+            el.select();
+            el.setSelectionRange(0, el.value.length);
+            document.execCommand("copy");
+        }
+
+        function resetApp() {
+            document.getElementById("Unique_value_finder_Input_Text").value = "";
+            document.getElementById("Unique_value_finder_CharCount").textContent = "Characters Left: 40000";
+
+            /* 🔑 RESET INPUT LINE NUMBERS */
+            lastInputLineCount = 1;
+            inputLineNumbers.innerHTML = "<span>1</span>";
+            inputEditor.scrollTop = 0;
+
+            // Reset Delimiter Defaults
+            document.getElementById("select-Unique_value_finder").value = "0";
+            document.getElementById("custom-delimiter").style.display = "none";
+            document.getElementById("custom-delimiter").value = "";
+            document.getElementById("Unique_value_finder_AlsoNewLine").checked = false;
+            document.getElementById("Unique_value_finder_Ignore_Case").checked = false;
+
+            // Reset Output Delimiter Defaults
+            document.getElementById("Unique_value_finder_OP_Comma").checked = false;
+            document.getElementById("Unique_value_finder_OP_Space").checked = false;
+            document.getElementById("Unique_value_finder_OP_New_Line").checked = true;
+
+            // Reset Output Case
+            document.getElementById("caseOriginal").checked = true;
+
+            // Reset Sort Defaults
+            document.getElementById("Unique_value_finder_SortCountDescending").checked = true;
+            document.querySelectorAll("#Unique_value_finder_SortAZ, #Unique_value_finder_SortZA, #Unique_value_finder_SortCountAscending, #Unique_value_finder_SortOrderBase").forEach(cb => {
+                cb.checked = false;
+            });
+
+
+            processText();
+        }
+    </script>
+</body>
+
+</html>
